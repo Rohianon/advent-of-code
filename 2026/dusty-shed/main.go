@@ -17,7 +17,8 @@ func main() {
 		log.Fatalf("parse input: %v", err)
 	}
 
-	fmt.Println(productOfTopThree(ids))
+	fmt.Println("part 1:", productOfTopThree(ids))
+	fmt.Println("part 2:", productOfBottomThree(ids))
 }
 
 // parseIDs reads one container ID per line.
@@ -51,6 +52,16 @@ func productOfTopThree(ids []int) int {
 		return 0
 	}
 	return ranked[0] * ranked[1] * ranked[2]
+}
+
+// productOfBottomThree multiplies together the three IDs that appear least often.
+func productOfBottomThree(ids []int) int {
+	ranked := rankByCount(ids)
+	n := len(ranked)
+	if n < 3 {
+		return 0
+	}
+	return ranked[n-1] * ranked[n-2] * ranked[n-3]
 }
 
 // rankByCount returns the distinct IDs ordered from most to least frequent.

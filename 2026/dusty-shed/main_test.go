@@ -42,3 +42,17 @@ func TestExampleProduct(t *testing.T) {
 		t.Fatalf("productOfTopThree() = %d, want %d", got, want)
 	}
 }
+
+func TestExampleProductLeast(t *testing.T) {
+	ids, err := parseIDs(strings.NewReader(exampleInput))
+	if err != nil {
+		t.Fatalf("parseIDs() err = %v", err)
+	}
+
+	got := productOfBottomThree(ids)
+	want := 193050
+
+	if got != want {
+		t.Fatalf("productOfBottomThree() = %d, want %d", got, want)
+	}
+}
