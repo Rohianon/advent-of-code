@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -45,6 +46,31 @@ func parseIDs(r io.Reader) ([]int, error) {
 
 // productOfTopThree multiplies together the three IDs that appear most often.
 func productOfTopThree(ids []int) int {
-	// TODO: solve part 1
-	return 0
+	ranked := rankByCount(ids)
+	if len(ranked) < 3 {
+		return 0
+	}
+	return ranked[0] * ranked[1] * ranked[2]
+}
+
+// rankByCount returns the distinct IDs ordered from most to least frequent.
+// Ties are broken by ID so the result is deterministic.
+func rankByCount(ids []int) []int {
+	counts := make(map[int]int)
+	for _, id := range ids {
+		counts[id]++
+	}
+
+	unique := make([]int, 0, len(counts))
+	for id := range counts {
+		unique = append(unique, id)
+	}
+	sort.Slice(unique, func(i, j int) bool {
+		if counts[unique[i]] != counts[unique[j]] {
+			return counts[unique[i]] > counts[unique[j]]
+		}
+		return unique[i] < unique[j]
+	})
+
+	return unique
 }
