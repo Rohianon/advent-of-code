@@ -84,3 +84,78 @@ func TestCountSquares(t *testing.T) {
 		}
 	}
 }
+
+func TestCountAnySquares(t *testing.T) {
+	tests := []struct {
+		name string
+		grid string
+		want int
+	}{
+		{"one straight", `
+#...#
+.....
+.....
+.....
+#...#`, 1},
+		{"one tilted", `
+.#...
+....#
+.....
+#....
+...#.`, 1},
+		{"one diamond", `
+..#..
+.....
+#...#
+.....
+..#..`, 1},
+		{"one wide tilt", `
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....`, 1},
+		{"six straight", `
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#`, 6},
+		{"six tilted", `
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..`, 6},
+		{"five hidden", `
+#.###
+.##.#
+##.##
+.#.#.
+.##.#`, 5},
+		{"full 7x7", `
+#######
+#######
+#######
+#######
+#######
+#######
+#######`, 196},
+	}
+
+	for _, tt := range tests {
+		grid, err := parseGrid(strings.NewReader(tt.grid))
+		if err != nil {
+			t.Fatalf("%s: parse: %v", tt.name, err)
+		}
+		if got := countAnySquares(grid); got != tt.want {
+			t.Errorf("%s: countAnySquares = %d, want %d", tt.name, got, tt.want)
+		}
+	}
+}

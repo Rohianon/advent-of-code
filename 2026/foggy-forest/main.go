@@ -16,6 +16,7 @@ func main() {
 	}
 
 	fmt.Println("part 1:", countSquares(grid))
+	fmt.Println("part 2:", countAnySquares(grid))
 }
 
 // parseGrid reads the forest map: one string per row, '#' is a tree, '.' is empty.
@@ -51,4 +52,11 @@ func countSquares(grid []string) int {
 		}
 	}
 	return count
+}
+
+// countAnySquares returns how many squares, at any rotation,
+// have a tree on all four corners.
+func countAnySquares(grid []string) int {
+	// TODO: your turn!
+	return 0
 }
