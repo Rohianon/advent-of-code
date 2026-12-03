@@ -30,5 +30,27 @@ func parseProgram(r io.Reader) (string, error) {
 // when it follows every letter of the program.
 func totalDistance(program string) int {
 	// TODO: your turn!
-	return 0
+	const order = "roygbv"
+
+	here := 0 
+	total := 0
+
+	for _, c := range program {
+		there := strings.IndexRune(order, c) // 'g' -> 3
+
+		if there < 0 {
+			continue // ignore anything that isn't a color
+		}
+
+		steps := (there - here + 6) % 6
+		if steps == 0 {
+			steps = 6 // never stand still: go a full lap
+		}
+
+		total += steps 
+		here = there // the robot moves
+	}
+
+	return total
 }
+
