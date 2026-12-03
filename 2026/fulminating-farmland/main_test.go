@@ -19,3 +19,21 @@ func TestTotalDistance(t *testing.T) {
 		}
 	}
 }
+
+func TestRearrangedDistance(t *testing.T) {
+	tests := []struct {
+		program string
+		want    int
+	}{
+		{"rybryb", 32},
+		{"vrvbvg", 33},
+		{"groovyyoyo", 55},
+		{"roygbvroygbvroygbv", 103},
+	}
+
+	for _, tt := range tests {
+		if got := rearrangedDistance(tt.program); got != tt.want {
+			t.Errorf("rearrangedDistance(%q) = %d, want %d", tt.program, got, tt.want)
+		}
+	}
+}

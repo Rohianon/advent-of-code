@@ -15,6 +15,7 @@ func main() {
 	}
 
 	fmt.Println("part 1:", totalDistance(program))
+	fmt.Println("part 2:", rearrangedDistance(program))
 }
 
 // parseProgram reads the robot's program: one string of color letters.
@@ -54,3 +55,43 @@ func totalDistance(program string) int {
 	return total
 }
 
+// rearrangedDistance returns how far the robot walks when, before every move,
+// it is handed whichever remaining instruction sends it the furthest.
+func rearrangedDistance(program string) int {
+	const order = "roygbv"
+
+	count := [6]int{}
+	moves := 0
+
+	for _, c := range program {
+		i := strings.IndexRune(order, c)
+		if i < 0 {
+			continue
+		}
+		count[i]++
+		moves++
+	}
+
+	here := 0
+	total := 0
+
+	for m := 0; m < moves; m++ {
+		there := here
+		for k := 0; k < 6; k++ {
+			there = (here - k + 6) % 6
+			if count[there] > 0 {
+				break
+			}
+		}
+
+		steps := (there - here + 6) % 6
+		if steps == 0 {
+			steps = 6
+		}
+
+		total += steps
+		count[there]--
+		here = there
+	}
+	return total
+}
