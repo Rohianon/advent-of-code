@@ -57,6 +57,34 @@ func countSquares(grid []string) int {
 // countAnySquares returns how many squares, at any rotation,
 // have a tree on all four corners.
 func countAnySquares(grid []string) int {
-	// TODO: your turn!
-	return 0
+        height := len(grid)
+        width := len(grid[0])
+
+        isTree := func(r, c int) bool {
+                if r < 0 || r >= height || c < 0 || c >= width {
+                        return false // off the map
+                }
+                return grid[r][c] == '#'
+        }
+
+        count := 0
+        for r := 0; r < height; r++ {
+                for c := 0; c < width; c++ {
+                        if !isTree(r, c) {
+                                continue
+                        }
+                        for dr := -(height - 1); dr <= height-1; dr++ {
+                                for dc := -(width - 1); dc <= width-1; dc++ {
+                                        if dr == 0 && dc == 0 {
+                                                continue // a step of nothing isn't a square
+                                        }
+                                        // next corner: one step; other side: the step turned (dc, -dr)
+                                        if isTree(r+dr, c+dc) && isTree(r+dc, c-dr) && isTree(r+dr+dc, c+dc-dr) {
+                                                count++
+                                        }
+                                }
+                        }
+                }
+        }
+        return count / 4 // every square was found once from each corner
 }
