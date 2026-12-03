@@ -34,6 +34,21 @@ func parseGrid(r io.Reader) ([]string, error) {
 // countSquares returns how many squares (lined up with the grid)
 // have a tree on all four corners.
 func countSquares(grid []string) int {
-	// TODO: your turn!
-	return 0
+	count := 0
+	height := len(grid)
+	for r := 0; r < height; r++ {
+		width := len(grid[r])
+		for c := 0; c < width; c++ {
+			if grid[r][c] != '#' {
+				continue // no tree here, so no square can start here
+			}
+
+			for s := 1; r + s < height && c + s < width; s++ {
+				if grid[r][c+s] == '#' && grid[r+s][c] == '#' && grid[r+s][c+s] == '#' {
+					count++
+				}
+			}
+		}
+	}
+	return count
 }
