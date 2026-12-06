@@ -64,3 +64,15 @@ func TestMiddleLight5x5(t *testing.T) {
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
+
+func TestPlaceLightExample(t *testing.T) {
+	g, _ := parseGraph(strings.NewReader(example))
+	anchors := map[string]Point{"1": {11, 20}, "2": {10, 22}, "3": {12, 20}}
+	got, err := placeLight(g, anchors, "7")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (Point{12, 22}); got != want {
+		t.Errorf("light 7 at %v, want %v", got, want)
+	}
+}
