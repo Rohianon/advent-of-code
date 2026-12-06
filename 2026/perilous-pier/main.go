@@ -20,6 +20,7 @@ func main() {
 		total += minInstructions(code)
 	}
 	fmt.Println("part 1:", total)
+	fmt.Println("part 2:", minInstructions(strings.Join(barcodes, "")))
 }
 
 // parseBarcodes reads one barcode per line, like "o??v???y".

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestMinInstructions(t *testing.T) {
 	tests := []struct {
@@ -29,5 +32,13 @@ func TestExampleTotal(t *testing.T) {
 	}
 	if total != 16 {
 		t.Errorf("total = %d, want 16", total)
+	}
+}
+
+func TestPart2Example(t *testing.T) {
+	lines := []string{"rro??", "?g", "?g???", "??r?????", "??g?", "??", "yy?v?o", "???v",
+		"b?g??", "?y??v?or", "????r?o", "??", "?????", "?r??v?r"}
+	if got := minInstructions(strings.Join(lines, "")); got != 16 {
+		t.Errorf("part 2 example = %d, want 16", got)
 	}
 }
