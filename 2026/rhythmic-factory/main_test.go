@@ -25,8 +25,14 @@ func TestParseButtons(t *testing.T) {
 }
 
 func TestReachableSumExample(t *testing.T) {
-	if got := reachableSum(parseButtons(example), 3).String(); got != "4268" {
+	if got := reachableSum(parseButtons(example), 3, 0).String(); got != "4268" {
 		t.Errorf("reachableSum = %s, want 4268", got)
+	}
+}
+
+func TestReachableSumPart2Example(t *testing.T) {
+	if got := reachableSum(parseButtons(example), -1, 4).String(); got != "35332647" {
+		t.Errorf("reachableSum = %s, want 35332647", got)
 	}
 }
 

@@ -29,7 +29,8 @@ func main() {
 		log.Fatalf("read input: %v", err)
 	}
 	buttons := parseButtons(string(data))
-	fmt.Println("part 1:", reachableSum(buttons, 3))
+	fmt.Println("part 1:", reachableSum(buttons, 3, 0))
+	fmt.Println("part 2:", reachableSum(buttons, -1, 4))
 }
 
 var buttonRe = regexp.MustCompile(`\[([^\]]*)\]`)
@@ -60,17 +61,23 @@ func parseButtons(s string) []Button {
 
 // reachableSum returns the sum of every distinct number the screen can
 // show after at most `presses` button presses, starting from 0.
+// presses < 0 means any number of presses (keep going until nothing new).
+// maxDigits > 0 caps the screen: a press that would show more digits
+// does nothing. maxDigits == 0 means no cap.
 //
 // Numbers can get huge (appending digits three times), so the screen is
 // kept as a decimal string and big.Int is used for math.
-func reachableSum(buttons []Button, presses int) *big.Int {
+func reachableSum(buttons []Button, presses, maxDigits int) *big.Int {
 	seen := map[string]bool{"0": true}
 	frontier := []string{"0"}
-	for round := 0; round < presses; round++ {
+	for round := 0; len(frontier) > 0 && (presses < 0 || round < presses); round++ {
 		var next []string
 		for _, screen := range frontier {
 			for _, b := range buttons {
 				v := press(screen, b)
+				if maxDigits > 0 && len(v) > maxDigits {
+					continue // too long: the button does nothing
+				}
 				if !seen[v] {
 					seen[v] = true
 					next = append(next, v)
