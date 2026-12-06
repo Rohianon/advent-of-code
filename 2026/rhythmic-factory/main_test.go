@@ -25,7 +25,34 @@ func TestParseButtons(t *testing.T) {
 }
 
 func TestReachableSumExample(t *testing.T) {
-	if got := reachableSum(parseButtons(example), 3); got != 4268 {
-		t.Errorf("reachableSum = %d, want 4268", got)
+	if got := reachableSum(parseButtons(example), 3).String(); got != "4268" {
+		t.Errorf("reachableSum = %s, want 4268", got)
+	}
+}
+
+func TestPress(t *testing.T) {
+	tests := []struct {
+		screen string
+		b      Button
+		want   string
+	}{
+		{"0", Button{Kind: "append", A: "3"}, "3"},
+		{"3", Button{Kind: "append", A: "3"}, "33"},
+		{"0", Button{Kind: "mul", A: "11"}, "0"},
+		{"123", Button{Kind: "mul", A: "11"}, "1353"},
+		{"118", Button{Kind: "div", A: "7"}, "16"},
+		{"16", Button{Kind: "div", A: "7"}, "2"},
+		{"101", Button{Kind: "replace", A: "1", B: "8"}, "808"},
+		{"0", Button{Kind: "replace", A: "0", B: "8"}, "8"},
+		{"123", Button{Kind: "oct"}, "173"},
+		{"173", Button{Kind: "oct"}, "255"},
+		{"26", Button{Kind: "bksp"}, "2"},
+		{"2", Button{Kind: "bksp"}, "0"},
+		{"0", Button{Kind: "bksp"}, "0"},
+	}
+	for _, tt := range tests {
+		if got := press(tt.screen, tt.b); got != tt.want {
+			t.Errorf("press(%q, %+v) = %q, want %q", tt.screen, tt.b, got, tt.want)
+		}
 	}
 }
