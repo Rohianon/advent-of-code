@@ -39,3 +39,44 @@ func TestLocate(t *testing.T) {
 		t.Error("G should be unlocatable (H is never defined)")
 	}
 }
+
+func TestSolveMatchesExample(t *testing.T) {
+	rules, err := parseRules(strings.NewReader(example))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := solve(rules, "SHOVEL")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (Point{10185, 13797}); got != want {
+		t.Errorf("SHOVEL = %v, want %v", got, want)
+	}
+	if _, err := solve(rules, "G"); err == nil {
+		t.Error("G should be unlocatable (H is never defined)")
+	}
+}
+
+// X is only fixed by combining both rules for M: walking forward never
+// reaches it, but M = (A+X)/2 and M = B+(1,1) together give X.
+func TestSolveNeedsBothRules(t *testing.T) {
+	const in = `A is at 0,0
+B is at 4,6
+M is between A and X
+M is +1,+1 from B
+`
+	rules, err := parseRules(strings.NewReader(in))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := locate(rules, "X"); err == nil {
+		t.Fatal("locate should not find X")
+	}
+	got, err := solve(rules, "X")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (Point{10, 14}); got != want {
+		t.Errorf("X = %v, want %v", got, want)
+	}
+}

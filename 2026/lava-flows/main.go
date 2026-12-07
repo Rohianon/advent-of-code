@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math/big"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -31,6 +33,12 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Printf("part 1: %d,%d\n", p.X, p.Y)
+
+	x, err := solve(rules, "X")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("part 2: %d,%d\n", x.X, x.Y)
 }
 
 func parsePair(s string) (Point, error) {
@@ -116,4 +124,142 @@ func locate(rules []Rule, target string) (Point, error) {
 			return Point{}, fmt.Errorf("cannot locate %s", target)
 		}
 	}
+}
+
+// solve treats every rule as an equation and solves them all together,
+// one axis at a time (x and y never mix):
+//
+//	at:      N       = v
+//	from:    N - A   = d
+//	between: 2N-A-B  = 0
+//
+// This finds places that locate can't, such as when a name has two rules
+// that only fix it when combined.
+func solve(rules []Rule, target string) (Point, error) {
+	x, err := solveAxis(rules, target, func(p Point) int { return p.X })
+	if err != nil {
+		return Point{}, err
+	}
+	y, err := solveAxis(rules, target, func(p Point) int { return p.Y })
+	if err != nil {
+		return Point{}, err
+	}
+	return Point{x, y}, nil
+}
+
+// eq is one linear equation: sum of coef[name]*name = rhs.
+type eq struct {
+	coef map[string]*big.Rat
+	rhs  *big.Rat
+}
+
+func (e eq) add(name string, c int64) {
+	v, ok := e.coef[name]
+	if !ok {
+		v = new(big.Rat)
+		e.coef[name] = v
+	}
+	v.Add(v, big.NewRat(c, 1))
+	if v.Sign() == 0 {
+		delete(e.coef, name)
+	}
+}
+
+func solveAxis(rules []Rule, target string, axis func(Point) int) (int, error) {
+	// Gaussian elimination. pivots[name] is an equation whose leading
+	// (alphabetically smallest) name is that name, with coefficient 1.
+	pivots := map[string]eq{}
+	for _, r := range rules {
+		e := eq{coef: map[string]*big.Rat{}, rhs: new(big.Rat)}
+		switch r.Kind {
+		case "at":
+			e.add(r.Name, 1)
+			e.rhs.SetInt64(int64(axis(r.P)))
+		case "from":
+			e.add(r.Name, 1)
+			e.add(r.A, -1)
+			e.rhs.SetInt64(int64(axis(r.P)))
+		case "between":
+			e.add(r.Name, 2)
+			e.add(r.A, -1)
+			e.add(r.B, -1)
+		}
+		for len(e.coef) > 0 {
+			lead := leading(e)
+			p, ok := pivots[lead]
+			if !ok {
+				scale := new(big.Rat).Inv(e.coef[lead])
+				for _, v := range e.coef {
+					v.Mul(v, scale)
+				}
+				e.rhs.Mul(e.rhs, scale)
+				pivots[lead] = e
+				break
+			}
+			// e -= f * p, which removes lead from e.
+			f := new(big.Rat).Set(e.coef[lead])
+			for n, v := range p.coef {
+				cur, ok := e.coef[n]
+				if !ok {
+					cur = new(big.Rat)
+					e.coef[n] = cur
+				}
+				cur.Sub(cur, new(big.Rat).Mul(f, v))
+				if cur.Sign() == 0 {
+					delete(e.coef, n)
+				}
+			}
+			e.rhs.Sub(e.rhs, new(big.Rat).Mul(f, p.rhs))
+		}
+		if len(e.coef) == 0 && e.rhs.Sign() != 0 {
+			return 0, fmt.Errorf("rules contradict each other")
+		}
+	}
+
+	// Back-substitute from the last pivot to the first; a name is fixed
+	// when every other name in its equation is already fixed.
+	order := make([]string, 0, len(pivots))
+	for n := range pivots {
+		order = append(order, n)
+	}
+	slices.Sort(order)
+	val := map[string]*big.Rat{}
+	for i := len(order) - 1; i >= 0; i-- {
+		n := order[i]
+		p := pivots[n]
+		v := new(big.Rat).Set(p.rhs)
+		fixed := true
+		for m, c := range p.coef {
+			if m == n {
+				continue
+			}
+			mv, ok := val[m]
+			if !ok {
+				fixed = false
+				break
+			}
+			v.Sub(v, new(big.Rat).Mul(c, mv))
+		}
+		if fixed {
+			val[n] = v
+		}
+	}
+	v, ok := val[target]
+	if !ok {
+		return 0, fmt.Errorf("cannot locate %s", target)
+	}
+	if !v.IsInt() {
+		return 0, fmt.Errorf("%s is not on a whole coordinate: %s", target, v)
+	}
+	return int(v.Num().Int64()), nil
+}
+
+func leading(e eq) string {
+	lead := ""
+	for n := range e.coef {
+		if lead == "" || n < lead {
+			lead = n
+		}
+	}
+	return lead
 }
