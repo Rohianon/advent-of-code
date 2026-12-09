@@ -31,3 +31,14 @@ func TestFullString(t *testing.T) {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
+
+func TestPasswordPartTwo(t *testing.T) {
+	p, err := parseParams(strings.NewReader(example))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Start += partTwoShift
+	if got, want := password(p), "edebcaac"; got != want {
+		t.Errorf("password = %q, want %q", got, want)
+	}
+}

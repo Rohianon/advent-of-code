@@ -23,6 +23,9 @@ func main() {
 		log.Fatalf("parse input: %v", err)
 	}
 	fmt.Println("part 1:", password(p))
+
+	p.Start += partTwoShift
+	fmt.Println("part 2:", password(p))
 }
 
 func parseParams(r io.Reader) (Params, error) {
@@ -52,6 +55,9 @@ func parseParams(r io.Reader) (Params, error) {
 	}
 	return p, sc.Err()
 }
+
+// partTwoShift is what part 2 adds to the password start.
+const partTwoShift = 100000000000000
 
 // lenAfter is the string length after n steps: seed + 1 + 2 + ... + n.
 func lenAfter(seedLen, n int64) int64 {
