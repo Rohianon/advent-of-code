@@ -42,6 +42,12 @@ func main() {
 		log.Fatalf("parse input: %v", err)
 	}
 	fmt.Println("part 1:", printTime(deduce(grid)))
+
+	full, err := fullLoop(grid)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("part 2:", printTime(full))
 }
 
 func parseGrid(r io.Reader) ([]string, error) {
