@@ -1,0 +1,3 @@
+Seed: krdhjtcf
+Password start: 1589
+Password length: 16
