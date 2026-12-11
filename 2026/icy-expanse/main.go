@@ -17,6 +17,7 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Println("part 1:", product(string(data)))
+	fmt.Println("part 2:", broadcastProduct(string(data)))
 }
 
 // product multiplies the fewest instructions of every region together.

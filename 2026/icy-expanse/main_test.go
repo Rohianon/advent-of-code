@@ -138,3 +138,14 @@ func TestProduct(t *testing.T) {
 		t.Errorf("product = %s, want 48384", got)
 	}
 }
+
+func TestFewestBroadcasts(t *testing.T) {
+	for i, want := range []int{21, 16, 34} {
+		if got := fewestBroadcasts(regions[i]); got != want {
+			t.Errorf("region %d = %d, want %d", i+1, got, want)
+		}
+	}
+	if got := broadcastProduct(strings.Join(regions, "\n\n")).String(); got != "11424" {
+		t.Errorf("product = %s, want 11424", got)
+	}
+}
